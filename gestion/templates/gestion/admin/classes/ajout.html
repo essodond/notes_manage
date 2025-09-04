@@ -1,0 +1,243 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des Classes</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body>
+    <div class="dashboard">
+        <!-- Sidebar -->
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <img src="img/logo.png" alt="Logo" class="sidebar-logo">
+                <h3 class="sidebar-title">Gestion Scolaire</h3>
+            </div>
+            
+            <div class="sidebar-divider"></div>
+            
+            <div class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">Principal</div>
+                    <a href="{% url 'dashboard_admin' %}" class="nav-item">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span>Tableau de Bord</span>
+                    </a>
+                    <a href="#" class="nav-item active" id="nav-classes">
+                        <i class="fas fa-chalkboard"></i>
+                        <span>Classes</span>
+                    </a>
+                    <a href="#" class="nav-item" id="nav-subjects">
+                        <i class="fas fa-book"></i>
+                        <span>Matières</span>
+                    </a>
+                    <a href="{% url 'eleve' %}" class="nav-item" id="nav-students">
+                        <i class="fas fa-user-graduate"></i>
+                        <span>Élèves</span>
+                    </a>
+                    <a href="#" class="nav-item" id="nav-teachers">
+                        <i class="fas fa-chalkboard-teacher"></i>
+                        <span>Enseignants</span>
+                    </a>
+                </div>
+                
+                <div class="nav-section">
+                    <div class="nav-section-title">Académique</div>
+                    <a href="#" class="nav-item" id="nav-grades">
+                        <i class="fas fa-chart-line"></i>
+                        <span>Notes & Résultats</span>
+                    </a>
+                    <a href="#" class="nav-item" id="nav-reports">
+                        <i class="fas fa-file-alt"></i>
+                        <span>Bulletins</span>
+                    </a>
+                </div>
+                
+                <div class="nav-section">
+                    <div class="nav-section-title">Administration</div>
+                    <a href="#" class="nav-item" id="nav-settings">
+                        <i class="fas fa-cog"></i>
+                        <span>Paramètres</span>
+                    </a>
+                </div>
+            </div>
+            
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar">A</div>
+                    <div class="user-details">
+                        <div class="user-name">Admin</div>
+                        <div class="user-role">Administrateur</div>
+                    </div>
+                    <button class="logout-btn" id="logout-btn">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="main-content bg-gray-100">
+            <div class="topbar bg-white shadow-sm p-4">
+                <div class="flex items-center">
+                    <button class="toggle-sidebar text-gray-600 hover:text-gray-800 transition-colors" id="toggle-sidebar">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                    <h2 class="text-2xl font-bold text-gray-800 ml-4">Gestion des Classes</h2>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="relative cursor-pointer" id="notifications-btn">
+                        <i class="fas fa-bell text-gray-600 text-xl hover:text-gray-800 transition-colors"></i>
+                        <span class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">3</span>
+                    </div>
+                    <div class="cursor-pointer">
+                        <i class="fas fa-cog text-gray-600 text-xl hover:text-gray-800 transition-colors"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="p-6">
+    <div class="max-w-4xl mx-auto">
+        <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+            <!-- Header -->
+            <div class="bg-gradient-to-r from-blue-600 to-blue-800 px-6 py-4">
+                <h3 class="text-xl font-semibold text-white flex items-center">
+                    <i class="fas fa-chalkboard mr-3"></i>
+                    Ajouter une Nouvelle Classe
+                </h3>
+            </div>
+
+            <!-- Form -->
+            <div class="p-8">
+                <form method="POST" action="{% url 'ajouter_classe' %}" class="space-y-6">
+                    {% csrf_token %}
+
+                    <!-- Nom -->
+                    <div>
+                        <label for="{{ form.nom.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                            Nom de la classe
+                        </label>
+                        {{ form.nom }}
+                        {% if form.nom.errors %}
+                            <p class="text-red-500 text-sm mt-1">{{ form.nom.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Niveau -->
+                    <div>
+                        <label for="{{ form.niveau.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                            Niveau
+                        </label>
+                        {{ form.niveau }}
+                        {% if form.niveau.errors %}
+                            <p class="text-red-500 text-sm mt-1">{{ form.niveau.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Capacité -->
+                    
+
+                    <!-- Année Scolaire -->
+                    
+
+                    <!-- Professeur principal -->
+                    <div>
+                        <label for="{{ form.prof_principal.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                            Professeur Principal
+                        </label>
+                        {{ form.prof_principal }}
+                        {% if form.prof_principal.errors %}
+                            <p class="text-red-500 text-sm mt-1">{{ form.prof_principal.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="flex space-x-4 pt-6">
+                        <button type="submit" class="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center">
+                            <i class="fas fa-plus mr-2"></i> Créer la Classe
+                        </button>
+                        <a href="{% url 'liste_classe' %}" class="px-6 py-3 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors flex items-center">
+                            <i class="fas fa-times mr-2"></i> Annuler
+                        </a>
+                    </div>
+                </form>
+
+                <!-- Errors globaux -->
+                {% if form.non_field_errors %}
+                <div class="mt-6 bg-red-50 border-l-4 border-red-500 p-4">
+                    <div class="flex">
+                        <i class="fas fa-exclamation-circle text-red-500 mr-2"></i>
+                        <ul class="list-disc list-inside text-sm text-red-700">
+                            {% for error in form.non_field_errors %}
+                                <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        function confirmerSuppression(classeId) {
+            Swal.fire({
+                title: 'Êtes-vous sûr ?',
+                text: "Cette action est irréversible.",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                cancelButtonColor: '#3085d6',
+                confirmButtonText: 'Oui, supprimer',
+                cancelButtonText: 'Annuler'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    window.location.href = `/dashboard/admin/classe/supprimer/${classeId}/`;
+                }
+            });
+        }
+    </script>
+    <script>
+    // Form validation
+    (function() {
+        'use strict';
+        window.addEventListener('load', function() {
+            var forms = document.getElementsByClassName('needs-validation');
+            var validation = Array.prototype.filter.call(forms, function(form) {
+                form.addEventListener('submit', function(event) {
+                    if (form.checkValidity() === false) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                    }
+                    form.classList.add('was-validated');
+                }, false);
+            });
+        }, false);
+    })();
+</script>
+    <script src="{% static 'js/dashboard.js' %}"></script>
+</body>
+
+
+
+
+
+
+
+
+
+
+

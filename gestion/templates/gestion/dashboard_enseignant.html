@@ -1,0 +1,344 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tableau de Bord Enseignant</title>
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>  
+    <div class="dashboard">
+        <!-- Sidebar -->
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <img src="{% static 'img/logo.png' %}" alt="Logo" class="sidebar-logo">
+                <h3 class="sidebar-title">NotaScol</h3>
+            </div>
+            
+            <div class="sidebar-divider"></div>
+            
+            <div class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">Principal</div>
+                    <a href="teacher-dashboard.html" class="nav-item active">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span>Tableau de Bord</span>
+                    </a>
+                    <a href="#" class="nav-item" id="nav-my-classes">
+                        <i class="fas fa-chalkboard"></i>
+                        <span>Mes Classes</span>
+                    </a>
+                    <a href="#" class="nav-item" id="nav-add-grades">
+                        <i class="fas fa-plus-circle"></i>
+                        <span>Ajouter des Notes</span>
+                    </a>
+                </div>
+                
+                <div class="nav-section">
+                    <div class="nav-section-title">Gestion</div>
+                    <a href="#" class="nav-item" id="nav-student-list">
+                        <i class="fas fa-user-graduate"></i>
+                        <span>Liste des Élèves</span>
+                    </a>
+                    <a href="#" class="nav-item" id="nav-view-grades">
+                        <i class="fas fa-chart-line"></i>
+                        <span>Consulter les Notes</span>
+                    </a>
+                    <a href="#" class="nav-item" id="nav-reports">
+                        <i class="fas fa-file-alt"></i>
+                        <span>Bulletins</span>
+                    </a>
+                </div>
+                
+                <div class="nav-section">
+                    <div class="nav-section-title">Mon Compte</div>
+                    <a href="#" class="nav-item" id="nav-profile">
+                        <i class="fas fa-user"></i>
+                        <span>Profil</span>
+                    </a>
+                    <a href="#" class="nav-item" id="nav-settings">
+                        <i class="fas fa-cog"></i>
+                        <span>Paramètres</span>
+                    </a>
+                </div>
+            </div>
+            
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar">P</div>
+                    <div class="user-details">
+                        <div class="user-name">{{ user.username }} </div>
+                        <div class="user-role">Enseignant</div>
+                    </div>
+                    <button class="logout-btn" id="logout-btn">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="topbar">
+                <div class="d-flex align-items-center">
+                    <button class="toggle-sidebar" id="toggle-sidebar">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h2 class="topbar-title ml-3">Tableau de Bord Enseignant</h2>
+                </div>
+                <div class="topbar-actions">
+                    <div class="topbar-icon" id="notifications-btn">
+                        <i class="fas fa-bell"></i>
+                        <span class="badge badge-danger">2</span>
+                    </div>
+                    <div class="topbar-icon">
+                        <i class="fas fa-cog"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="dashboard-content">
+                <!-- Welcome Banner -->
+                <div class="card mb-3">
+                    <div class="card-body p-3">
+                        <div class="d-flex align-items-center">
+                            <div class="mr-3">
+                                <h2>Bienvenue, Prof {{ user.username }} </h2>
+                                <p class="mb-0">Vous avez <span class="text-primary">2 tâches</span> en attente pour aujourd'hui.</p>
+                            </div>
+                           <div> <button class="btn btn-primary ml-auto">Ajouter des Notes</button></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Class Stats -->
+                <div class="dashboard-cards">
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background-color: var(--primary-color);">
+                            <i class="fas fa-chalkboard"></i>
+                        </div>
+                        <div class="stat-title">Mes Classes</div>
+                        <div class="stat-value"> {% for classe in classes %}
+                            <li>{{ classe.nom }}</li>
+                        {% empty %}
+                            <li>Aucune classe assignée</li>
+                        {% endfor %}</div>
+                        <div class="stat-change">
+                            <i class="fas fa-equals"></i> Inchangé
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background-color: var(--info);">
+                            <i class="fas fa-user-graduate"></i>
+                        </div>
+                        <div class="stat-title">Total Élèves</div>
+                        <div class="stat-value">{{ total_eleves }}</div>
+                        <div class="stat-change negative">
+                            <i class="fas fa-arrow-down"></i> {{ absents_aujourdhui }} absents aujourd'hui
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background-color: var(--warning);">
+                            <i class="fas fa-tasks"></i>
+                        </div>
+                        <div class="stat-title">Devoirs à Noter</div>
+                        <div class="stat-value">{{ devoirs_a_noter }}</div>
+                        <div class="stat-change positive">
+                            <i class="fas fa-arrow-down"></i> {{ difference_devoirs }} de moins que la semaine dernière
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background-color: var(--success);">
+                            <i class="fas fa-award"></i>
+                        </div>
+                        <div class="stat-title">Moyenne des Classes</div>
+                        <div class="stat-value">{{ moyenne_classes|floatformat:1 }}</div>
+                        <div class="stat-change positive">
+                            <i class="fas fa-arrow-up"></i> +{{ difference_moyenne|floatformat:1 }} depuis le dernier trimestre
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Upcoming Classes -->
+                <div class="data-card">
+                    <div class="data-card-header">
+                        <h3 class="data-card-title">
+                            <i class="fas fa-calendar-alt"></i> Prochains Cours
+                        </h3>
+                        <div class="data-card-actions">
+                            <button class="btn btn-outline">
+                                <i class="fas fa-calendar"></i> Emploi du temps
+                            </button>
+                        </div>
+                    </div>
+                    <div class="data-card-body">
+                        <div class="table-container">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Classe</th>
+                                        <th>Matière</th>
+                                        <th>Jour</th>
+                                        <th>Horaire</th>
+                                        <th>Salle</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>Terminale S</td>
+                                        <td>Mathématiques</td>
+                                        <td>Lundi</td>
+                                        <td>08:00 - 10:00</td>
+                                        <td>S12</td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline">
+                                                <i class="fas fa-book"></i> Préparer
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>Première S</td>
+                                        <td>Mathématiques</td>
+                                        <td>Lundi</td>
+                                        <td>10:15 - 12:15</td>
+                                        <td>S08</td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline">
+                                                <i class="fas fa-book"></i> Préparer
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>Seconde A</td>
+                                        <td>Mathématiques</td>
+                                        <td>Mardi</td>
+                                        <td>08:00 - 09:00</td>
+                                        <td>S05</td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline">
+                                                <i class="fas fa-book"></i> Préparer
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>Terminale ES</td>
+                                        <td>Mathématiques</td>
+                                        <td>Mardi</td>
+                                        <td>10:15 - 12:15</td>
+                                        <td>S15</td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline">
+                                                <i class="fas fa-book"></i> Préparer
+                                            </button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Student Performance Overview -->
+                <div class="data-card">
+                    <div class="data-card-header">
+                        <h3 class="data-card-title">
+                            <i class="fas fa-chart-line"></i> Performance des Élèves
+                        </h3>
+                        <div class="data-card-actions">
+                            <button class="btn btn-outline" id="generate-report-btn">
+                                <i class="fas fa-file-export"></i> Générer Rapport
+                            </button>
+                        </div>
+                    </div>
+                    <div class="data-card-body">
+                        <div class="row">
+                            <div class="col">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h4 class="card-title">Performance par Classe</h4>
+                                    </div>
+                                    <div class="card-body">
+                                        <div id="performance-chart" style="height: 250px; width: 100%; background-color: #f5f7fa; border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                                            <div style="text-align: center;">
+                                                <div style="margin-bottom: 10px;">
+                                                    <div style="height: 160px; display: flex; align-items: flex-end; justify-content: space-around; padding: 0 20px;">
+                                                        <div style="display: flex; flex-direction: column; align-items: center;">
+                                                            <div style="width: 40px; height: 80px; background-color: var(--primary-color); border-radius: 4px 4px 0 0;"></div>
+                                                            <span style="font-size: 12px; margin-top: 5px;">Sec A</span>
+                                                        </div>
+                                                        <div style="display: flex; flex-direction: column; align-items: center;">
+                                                            <div style="width: 40px; height: 100px; background-color: var(--primary-color); border-radius: 4px 4px 0 0;"></div>
+                                                            <span style="font-size: 12px; margin-top: 5px;">Prem S</span>
+                                                        </div>
+                                                        <div style="display: flex; flex-direction: column; align-items: center;">
+                                                            <div style="width: 40px; height: 140px; background-color: var(--primary-color); border-radius: 4px 4px 0 0;"></div>
+                                                            <span style="font-size: 12px; margin-top: 5px;">Term S</span>
+                                                        </div>
+                                                        <div style="display: flex; flex-direction: column; align-items: center;">
+                                                            <div style="width: 40px; height: 115px; background-color: var(--primary-color); border-radius: 4px 4px 0 0;"></div>
+                                                            <span style="font-size: 12px; margin-top: 5px;">Term ES</span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div style="font-size: 12px; color: var(--mid-gray);">Performance moyenne (sur 20)</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h4 class="card-title">Répartition des Notes</h4>
+                                    </div>
+                                    <div class="card-body">
+                                        <div id="grades-chart" style="height: 250px; width: 100%; background-color: #f5f7fa; border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                                            <div style="text-align: center; width: 100%;">
+                                                <div style="width: 200px; height: 200px; border-radius: 50%; margin: 0 auto; background: conic-gradient(
+                                                    var(--error) 0% 10%, 
+                                                    var(--warning) 10% 25%, 
+                                                    var(--info) 25% 60%, 
+                                                    var(--success) 60% 100%
+                                                ); position: relative; display: flex; align-items: center; justify-content: center;">
+                                                    <div style="width: 120px; height: 120px; border-radius: 50%; background-color: #f5f7fa; display: flex; align-items: center; justify-content: center;">
+                                                        <span style="font-weight: bold; font-size: 20px;">112 Élèves</span>
+                                                    </div>
+                                                </div>
+                                                <div style="display: flex; justify-content: center; margin-top: 10px;">
+                                                    <div style="display: flex; align-items: center; margin: 0 10px;">
+                                                        <div style="width: 12px; height: 12px; background-color: var(--error); border-radius: 2px; margin-right: 5px;"></div>
+                                                        <span style="font-size: 12px;">&lt; 8</span>
+                                                    </div>
+                                                    <div style="display: flex; align-items: center; margin: 0 10px;">
+                                                        <div style="width: 12px; height: 12px; background-color: var(--warning); border-radius: 2px; margin-right: 5px;"></div>
+                                                        <span style="font-size: 12px;">8-12</span>
+                                                    </div>
+                                                    <div style="display: flex; align-items: center; margin: 0 10px;">
+                                                        <div style="width: 12px; height: 12px; background-color: var(--info); border-radius: 2px; margin-right: 5px;"></div>
+                                                        <span style="font-size: 12px;">12-16</span>
+                                                    </div>
+                                                    <div style="display: flex; align-items: center; margin: 0 10px;">
+                                                        <div style="width: 12px; height: 12px; background-color: var(--success); border-radius: 2px; margin-right: 5px;"></div>
+                                                        <span style="font-size: 12px;">&gt; 16</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>

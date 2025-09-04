@@ -1,0 +1,45 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lycée Management - Connexion</title>
+    <link rel="icon" type="image/x-icon" href="{% static 'img/logo.png' %}">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/login.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <form method="post" class="login-form">
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label for="id_username"><i class="fas fa-user"></i> Nom d'utilisateur</label>
+            {{ form.username }}
+        </div>
+    
+        <div class="form-group">
+            <label for="id_password"><i class="fas fa-lock"></i> Mot de passe</label>
+            {{ form.password }}
+        </div>
+    
+        <div class="form-group remember-me">
+            <input type="checkbox" id="remember" name="remember">
+            <label for="remember">Se souvenir de moi</label>
+        </div>
+    
+        <button type="submit" class="btn-primary">Se connecter</button>
+    
+        <p class="forgot-password"><a href="#">Mot de passe oublié?</a></p>
+    </form>
+    
+
+    <footer>
+        <p>&copy; 2025 Système de Gestion Scolaire. Tous droits réservés.</p>
+    </footer>
+
+    
+</body>
+</html>

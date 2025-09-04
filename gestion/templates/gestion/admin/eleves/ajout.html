@@ -1,0 +1,250 @@
+{% load static %}
+{% load form_tags %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ajouter un Élève - Gestion Scolaire</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .form-container {
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        .form-section {
+            background: white;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .form-section-title {
+            color: #2c3e50;
+            font-size: 1.1em;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .form-control {
+            height: 45px;
+            border-radius: 6px;
+        }
+        .btn {
+            height: 45px;
+            padding: 0 25px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <!-- Sidebar -->
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <img src="{% static 'img/logo.png' %}" alt="Logo" class="sidebar-logo">
+                <h3>Gestion Scolaire</h3>
+            </div>
+            
+            <div class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">Principal</div>
+                    <a href="{% url 'dashboard_admin' %}" class="nav-item">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span>Tableau de Bord</span>
+                    </a>
+                    <a href="#" class="nav-item">
+                        <i class="fas fa-chalkboard"></i>
+                        <span>Classes</span>
+                    </a>
+                    <a href="#" class="nav-item">
+                        <i class="fas fa-book"></i>
+                        <span>Matières</span>
+                    </a>
+                    <a href="{% url 'eleve' %}" class="nav-item active">
+                        <i class="fas fa-user-graduate"></i>
+                        <span>Élèves</span>
+                    </a>
+                    <a href="#" class="nav-item">
+                        <i class="fas fa-chalkboard-teacher"></i>
+                        <span>Enseignants</span>
+                    </a>
+                </div>
+                
+                <div class="nav-section">
+                    <div class="nav-section-title">Académique</div>
+                    <a href="#" class="nav-item">
+                        <i class="fas fa-chart-line"></i>
+                        <span>Notes & Résultats</span>
+                    </a>
+                    <a href="#" class="nav-item">
+                        <i class="fas fa-file-alt"></i>
+                        <span>Bulletins</span>
+                    </a>
+                </div>
+            </div>
+            
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar">A</div>
+                    <div class="user-details">
+                        <div class="user-name">Admin</div>
+                        <div class="user-role">Administrateur</div>
+                    </div>
+                    <button class="logout-btn">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="topbar">
+                <div class="d-flex align-items-center">
+                    <button class="toggle-sidebar" id="toggle-sidebar">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h2 class="topbar-title">Ajouter un Élève</h2>
+                </div>
+                <div class="breadcrumb">
+                    <a href="{% url 'dashboard_admin' %}">Accueil</a> /
+                    <a href="{% url 'eleve' %}">Élèves</a> /
+                    <span>Ajouter</span>
+                </div>
+            </div>
+
+            <div class="form-container">
+                <form method="POST" enctype="multipart/form-data" class="student-form">
+                    {% csrf_token %}
+                    
+                    <div class="form-section">
+                        <div class="form-section-title">
+                            <i class="fas fa-user-circle"></i>
+                            Informations Personnelles
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label><i class="fas fa-user"></i> Nom</label>
+                                    {{ form.nom|add_class:"form-control" }}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label><i class="fas fa-user"></i> Prénom</label>
+                                    {{ form.prenom|add_class:"form-control" }}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row mt-3">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label><i class="fas fa-calendar"></i> Date de naissance</label>
+                                    {{ form.date_naissance|add_class:"form-control" }}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label><i class="fas fa-venus-mars"></i> Sexe</label>
+                                    {{ form.sexe|add_class:"form-control" }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <div class="form-section-title">
+                            <i class="fas fa-school"></i>
+                            Informations Scolaires
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label><i class="fas fa-chalkboard"></i> Classe</label>
+                                    {{ form.classe|add_class:"form-control" }}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label><i class="fas fa-phone"></i> Téléphone</label>
+                                    {{ form.telephone|add_class:"form-control" }}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group mt-3">
+                            <label><i class="fas fa-map-marker-alt"></i> Adresse</label>
+                            {{ form.adresse|add_class:"form-control" }}
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <div class="form-section-title">
+                            <i class="fas fa-users"></i>
+                            Informations des Parents
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label><i class="fas fa-user-friends"></i> Nom du parent</label>
+                                    {{ form.parent|add_class:"form-control" }}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label><i class="fas fa-phone-alt"></i> Téléphone du parent</label>
+                                    {{ form.parent_tel|add_class:"form-control" }}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group mt-3">
+                            <label><i class="fas fa-envelope"></i> Email du parent</label>
+                            {{ form.parent_email|add_class:"form-control" }}
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <div class="form-section-title">
+                            <i class="fas fa-camera"></i>
+                            Photo
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-image"></i> Photo de l'élève</label>
+                            {{ form.photo|add_class:"form-control" }}
+                        </div>
+                    </div>
+
+                    {% if form.errors %}
+                    <div class="alert alert-danger">
+                        <ul class="mb-0">
+                        {% for field in form %}
+                            {% for error in field.errors %}
+                                <li>{{ error }}</li>
+                            {% endfor %}
+                        {% endfor %}
+                        </ul>
+                    </div>
+                    {% endif %}
+
+                    <div class="form-actions d-flex justify-content-between mt-4">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i>
+                            Enregistrer
+                        </button>
+                        <a href="{% url 'eleve' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-times"></i>
+                            Annuler
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

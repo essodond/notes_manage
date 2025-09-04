@@ -1,0 +1,349 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tableau de Bord Administrateur</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+  <div class="dashboard">
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <img src="img/logo.png" alt="Logo" class="sidebar-logo">
+            <h3 class="sidebar-title">Gestion Scolaire</h3>
+        </div>
+        
+        <div class="sidebar-divider"></div>
+        
+        <div class="sidebar-nav">
+            <div class="nav-section">
+                <div class="nav-section-title">Principal</div>
+                <a href="{% url 'dashboard_admin' %}" class="nav-item active ">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>Tableau de Bord</span>
+                </a>
+                <a href="{% url 'liste_classe' %}" class="nav-item" id="nav-classes">
+                    <i class="fas fa-chalkboard"></i>
+                    <span>Classes</span>
+                </a>
+                <a href="{% url 'liste_matiere' %}" class="nav-item" id="nav-subjects">
+                    <i class="fas fa-book"></i>
+                    <span>Matières</span>
+                </a>
+                <a href="{% url 'eleve' %}" class="nav-item" id="nav-students">
+                    <i class="fas fa-user-graduate"></i>
+                    <span>Élèves</span>
+                </a>
+                <a href="#" class="nav-item" id="nav-teachers">
+                    <i class="fas fa-chalkboard-teacher"></i>
+                    <span>Enseignants</span>
+                </a>
+            </div>
+            
+            <div class="nav-section">
+                <div class="nav-section-title">Académique</div>
+                <a href="#" class="nav-item" id="nav-grades">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Notes & Résultats</span>
+                </a>
+                <a href="#" class="nav-item" id="nav-reports">
+                    <i class="fas fa-file-alt"></i>
+                    <span>Bulletins</span>
+                </a>
+            </div>
+            
+            <div class="nav-section">
+                <div class="nav-section-title">Administration</div>
+                <a href="#" class="nav-item" id="nav-settings">
+                    <i class="fas fa-cog"></i>
+                    <span>Paramètres</span>
+                </a>
+            </div>
+        </div>
+        
+        <div class="sidebar-footer">
+            <div class="user-info">
+                <div class="user-avatar">A</div>
+                <div class="user-details">
+                    <div class="user-name">Admin</div>
+                    <div class="user-role">Administrateur</div>
+                </div>
+                <button class="logout-btn" id="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="topbar">
+            <div class="d-flex align-items-center">
+                <button class="toggle-sidebar" id="toggle-sidebar">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h2 class="topbar-title ml-3">Tableau de Bord Administrateur</h2>
+            </div>
+            <div class="topbar-actions">
+                <div class="topbar-icon" id="notifications-btn">
+                    <i class="fas fa-bell"></i>
+                    <span class="badge badge-danger">3</span>
+                </div>
+                <div class="topbar-icon">
+                    <i class="fas fa-cog"></i>
+                </div>
+            </div>
+        </div>
+        
+        <div class="dashboard-content">
+            <!-- Stats Overview -->
+            <div class="dashboard-cards">
+                <div class="stat-card">
+                    <div class="stat-icon" style="background-color: var(--primary-color);">
+                        <i class="fas fa-user-graduate"></i>
+                    </div>
+                    <div class="stat-title">Total Élèves</div>
+                    <div class="stat-value">{{total_eleves }}</div>
+                    <div class="stat-change positive">
+                        <i class="fas fa-arrow-up"></i> {{ student_growth }}% depuis le dernier trimestre
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon" style="background-color: var(--secondary-color);">
+                        <i class="fas fa-chalkboard-teacher"></i>
+                    </div>
+                    <div class="stat-title">Total Enseignants</div>
+                    <div class="stat-value">{{ total_enseignants }}</div>
+                    <div class="stat-change positive">
+                        <i class="fas fa-arrow-up"></i> {{ teacher_growth }}% depuis le dernier trimestre
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="background-color: var(--info);">
+                        <i class="fas fa-chalkboard"></i>
+                    </div>
+                    <div class="stat-title">Total Classes</div>
+                    <div class="stat-value">{{ total_classes }}</div>
+                    <div class="stat-change">
+                        {% if class_growth > 0 %}
+                            <i class="fas fa-arrow-up"></i> +{{ class_growth }}% depuis le dernier trimestre
+                        {% elif class_growth < 0 %}
+                            <i class="fas fa-arrow-down"></i> {{ class_growth }}% depuis le dernier trimestre
+                        {% else %}
+                            <i class="fas fa-minus"></i> Inchangé
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon" style="background-color: var(--success);">
+                        <i class="fas fa-award"></i>
+                    </div>
+                    <div class="stat-title">Taux de Réussite</div>
+                    <div class="stat-value">87%</div>
+                    <div class="stat-change positive">
+                        <i class="fas fa-arrow-up"></i> 3% depuis le dernier examen
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Recent Students -->
+            <div class="data-card">
+                <div class="data-card-header">
+                    <h3 class="data-card-title">
+                        <i class="fas fa-user-graduate"></i> Élèves Récemment Inscrits
+                    </h3>
+                    <div class="data-card-actions">
+                        <button class="btn btn-outline btn-icon" id="add-student-btn">
+                            <i class="fas fa-plus"></i> Ajouter
+                        </button>
+                        <button class="btn btn-outline">
+                            <i class="fas fa-file-export"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="data-card-body">
+                    <div class="table-container">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Nom</th>
+                                    <th>ID</th>
+                                    <th>Classe</th>
+                                    <th>Date d'inscription</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Kofi Mensah</td>
+                                    <td>STD-2025-001</td>
+                                    <td>Terminale S</td>
+                                    <td>15/01/2025</td>
+                                    <td>
+                                        <div class="d-flex">
+                                            <button class="btn btn-sm btn-outline edit-student" data-id="STD-2025-001">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-outline ml-2 view-student" data-id="STD-2025-001">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Aminata Diallo</td>
+                                    <td>STD-2025-002</td>
+                                    <td>Première L</td>
+                                    <td>18/01/2025</td>
+                                    <td>
+                                        <div class="d-flex">
+                                            <button class="btn btn-sm btn-outline edit-student" data-id="STD-2025-002">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-outline ml-2 view-student" data-id="STD-2025-002">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Ibrahim Osei</td>
+                                    <td>STD-2025-003</td>
+                                    <td>Seconde A</td>
+                                    <td>20/01/2025</td>
+                                    <td>
+                                        <div class="d-flex">
+                                            <button class="btn btn-sm btn-outline edit-student" data-id="STD-2025-003">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-outline ml-2 view-student" data-id="STD-2025-003">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Fatou Sy</td>
+                                    <td>STD-2025-004</td>
+                                    <td>Terminale ES</td>
+                                    <td>22/01/2025</td>
+                                    <td>
+                                        <div class="d-flex">
+                                            <button class="btn btn-sm btn-outline edit-student" data-id="STD-2025-004">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-outline ml-2 view-student" data-id="STD-2025-004">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Samuel Nkrumah</td>
+                                    <td>STD-2025-005</td>
+                                    <td>Première S</td>
+                                    <td>25/01/2025</td>
+                                    <td>
+                                        <div class="d-flex">
+                                            <button class="btn btn-sm btn-outline edit-student" data-id="STD-2025-005">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-outline ml-2 view-student" data-id="STD-2025-005">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Recent Teacher Activity -->
+            <div class="data-card">
+                <div class="data-card-header">
+                    <h3 class="data-card-title">
+                        <i class="fas fa-chalkboard-teacher"></i> Activité Récente des Enseignants
+                    </h3>
+                    <div class="data-card-actions">
+                        <button class="btn btn-outline btn-icon" id="add-teacher-btn">
+                            <i class="fas fa-plus"></i> Ajouter
+                        </button>
+                    </div>
+                </div>
+                <div class="data-card-body">
+                    <div class="table-container">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Enseignant</th>
+                                    <th>Matière</th>
+                                    <th>Classe</th>
+                                    <th>Dernière Activité</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Dr. Kwame Adu</td>
+                                    <td>Mathématiques</td>
+                                    <td>Terminale S</td>
+                                    <td>Notes du Devoir 3 ajoutées (hier)</td>
+                                    <td>
+                                        <button class="btn btn-sm btn-outline">
+                                            <i class="fas fa-eye"></i> Voir
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Mme. Aïcha Camara</td>
+                                    <td>Français</td>
+                                    <td>Première L</td>
+                                    <td>Bulletin trimestriel généré (aujourd'hui)</td>
+                                    <td>
+                                        <button class="btn btn-sm btn-outline">
+                                            <i class="fas fa-eye"></i> Voir
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>M. Jean-Pierre Kouassi</td>
+                                    <td>Physique-Chimie</td>
+                                    <td>Terminale S</td>
+                                    <td>Devoir pratique noté (il y a 2 jours)</td>
+                                    <td>
+                                        <button class="btn btn-sm btn-outline">
+                                            <i class="fas fa-eye"></i> Voir
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Mme. Nana Akua</td>
+                                    <td>Anglais</td>
+                                    <td>Seconde A, B</td>
+                                    <td>Devoir oral programmé (demain)</td>
+                                    <td>
+                                        <button class="btn btn-sm btn-outline">
+                                            <i class="fas fa-eye"></i> Voir
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

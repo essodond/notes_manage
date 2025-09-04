@@ -1,0 +1,460 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des Matières</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body>
+    <div class="dashboard">
+        <!-- Sidebar -->
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <img src="img/logo.png" alt="Logo" class="sidebar-logo">
+                <h3 class="sidebar-title">Gestion Scolaire</h3>
+            </div>
+            
+            <div class="sidebar-divider"></div>
+            
+            <div class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">Principal</div>
+                    <a href="{% url 'dashboard_admin' %}" class="nav-item">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span>Tableau de Bord</span>
+                    </a>
+                    <a href="#" class="nav-item" id="nav-classes">
+                        <i class="fas fa-chalkboard"></i>
+                        <span>Classes</span>
+                    </a>
+                    <a href="#" class="nav-item active" id="nav-subjects">
+                        <i class="fas fa-book"></i>
+                        <span>Matières</span>
+                    </a>
+                    <a href="{% url 'eleve' %}" class="nav-item" id="nav-students">
+                        <i class="fas fa-user-graduate"></i>
+                        <span>Élèves</span>
+                    </a>
+                    <a href="#" class="nav-item" id="nav-teachers">
+                        <i class="fas fa-chalkboard-teacher"></i>
+                        <span>Enseignants</span>
+                    </a>
+                </div>
+                
+                <div class="nav-section">
+                    <div class="nav-section-title">Académique</div>
+                    <a href="#" class="nav-item" id="nav-grades">
+                        <i class="fas fa-chart-line"></i>
+                        <span>Notes & Résultats</span>
+                    </a>
+                    <a href="#" class="nav-item" id="nav-reports">
+                        <i class="fas fa-file-alt"></i>
+                        <span>Bulletins</span>
+                    </a>
+                </div>
+                
+                <div class="nav-section">
+                    <div class="nav-section-title">Administration</div>
+                    <a href="#" class="nav-item" id="nav-settings">
+                        <i class="fas fa-cog"></i>
+                        <span>Paramètres</span>
+                    </a>
+                </div>
+            </div>
+            
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar">A</div>
+                    <div class="user-details">
+                        <div class="user-name">Admin</div>
+                        <div class="user-role">Administrateur</div>
+                    </div>
+                    <button class="logout-btn" id="logout-btn">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="main-content bg-gray-100">
+            <div class="topbar bg-white shadow-sm p-4">
+                <div class="flex items-center">
+                    <button class="toggle-sidebar text-gray-600 hover:text-gray-800 transition-colors" id="toggle-sidebar">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                    <h2 class="text-2xl font-bold text-gray-800 ml-4">Gestion des Matières</h2>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="relative cursor-pointer" id="notifications-btn">
+                        <i class="fas fa-bell text-gray-600 text-xl hover:text-gray-800 transition-colors"></i>
+                        <span class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">3</span>
+                    </div>
+                    <div class="cursor-pointer">
+                        <i class="fas fa-cog text-gray-600 text-xl hover:text-gray-800 transition-colors"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="p-6">
+                <div class="max-w-4xl mx-auto">
+                    <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+                        <!-- Header -->
+                        <div class="bg-gradient-to-r from-blue-600 to-blue-800 px-6 py-4">
+                            <h3 class="text-xl font-semibold text-white flex items-center">
+                                <i class="fas fa-book mr-3"></i>
+                                Ajouter une Nouvelle Matière
+                            </h3>
+                        </div>
+
+                        <!-- Form -->
+                        <div class="p-8">
+                            <form method="POST" action="{% url 'ajouter_matiere' %}" class="space-y-6">
+                                {% csrf_token %}
+
+                                <!-- Nom -->
+                                <div>
+                                    <label for="{{ form.nom.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                                        Nom de la matière
+                                    </label>
+                                    {{ form.nom }}
+                                    {% if form.nom.errors %}
+                                        <p class="text-red-500 text-sm mt-1">{{ form.nom.errors.0 }}</p>
+                                    {% endif %}
+                                </div>
+
+                                <!-- Coefficient -->
+                                <div>
+                                    <label for="{{ form.coefficient.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                                        Coefficient
+                                    </label>
+                                    {{ form.coefficient }}
+                                    {% if form.coefficient.errors %}
+                                        <p class="text-red-500 text-sm mt-1">{{ form.coefficient.errors.0 }}</p>
+                                    {% endif %}
+                                </div>
+
+                                <div class="mt-4 w-full max-w-md">
+                                    <div class="flex items-center gap-2 mb-2">
+                                        <label class="block text-sm font-medium text-gray-700">Niveaux</label>
+                                        <div class="flex items-center">
+                                            <input type="checkbox" id="selectAllLevels" class="mr-2">
+                                            <label for="selectAllLevels" class="text-sm text-gray-600">Tous les niveaux</label>
+                                        </div>
+                                    </div>
+
+                                    <!-- Badges container -->
+                                    <div id="selectedLevels" class="flex flex-wrap gap-2 mb-3">
+                                        {% if matiere %}
+                                            {% for niveau in matiere.niveaux.all %}
+                                                <span class="px-3 py-1 bg-blue-100 text-blue-700 rounded-full flex items-center gap-1">
+                                                    {{ niveau.nom }}
+                                                    <button type="button" class="ml-1 text-red-500 font-bold">×</button>
+                                                </span>
+                                            {% endfor %}
+                                        {% endif %}
+                                    </div>
+
+                                    <!-- Hidden Django select -->
+                                    <select name="{{ form.niveaux.name }}" id="{{ form.niveaux.id_for_label }}" multiple class="hidden">
+                                        {% for niveau in form.niveaux.field.queryset %}
+                                            <option value="{{ niveau.id }}"
+                                                {% if matiere and niveau in matiere.niveaux.all %}selected{% endif %}>
+                                                {{ niveau.nom }}
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+
+                                    <!-- Dropdown button -->
+                                    <div id="levelsDropdown" class="border rounded-lg p-3 bg-white cursor-pointer flex justify-between items-center">
+                                        <span>Sélectionner les niveaux</span>
+                                        <i class="fas fa-chevron-down text-gray-400"></i>
+                                    </div>
+
+                                    <!-- Dropdown options -->
+                                    <div id="levelsOptions" class="hidden absolute mt-1 w-full bg-white border rounded-lg shadow-lg max-h-48 overflow-y-auto z-50">
+                                        {% for niveau in form.niveaux.field.queryset %}
+                                            <div class="option p-3 hover:bg-blue-50 cursor-pointer flex justify-between items-center" data-value="{{ niveau.id }}">
+                                                <span>{{ niveau.nom }}</span>
+                                                <i class="fas fa-check text-blue-500 opacity-0"></i>
+                                            </div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const selectElement = document.getElementById('{{ form.niveaux.id_for_label }}');
+    const selectedContainer = document.getElementById('selectedLevels');
+    const dropdownButton = document.getElementById('levelsDropdown');
+    const optionsContainer = document.getElementById('levelsOptions');
+    const selectAllCheckbox = document.getElementById('selectAllLevels');
+
+    // Initialize badges for pre-selected options
+    Array.from(selectElement.selectedOptions).forEach(option => {
+        createBadge(option.value, option.textContent);
+    });
+
+    function createBadge(value, label) {
+        if (Array.from(selectedContainer.children).some(c => c.dataset.value === value)) return;
+
+        const badge = document.createElement('span');
+        badge.className = "px-3 py-1 bg-blue-100 text-blue-700 rounded-full flex items-center gap-1";
+        badge.dataset.value = value;
+        badge.innerHTML = `${label} <button type="button" class="ml-1 text-red-500 font-bold">×</button>`;
+
+        badge.querySelector('button').addEventListener('click', () => {
+            badge.remove();
+            const opt = selectElement.querySelector(`option[value="${value}"]`);
+            opt.selected = false;
+            updateSelectAllState();
+        });
+
+        selectedContainer.appendChild(badge);
+        const opt = selectElement.querySelector(`option[value="${value}"]`);
+        opt.selected = true;
+        updateSelectAllState();
+    }
+
+    function selectAllLevels() {
+        selectedContainer.innerHTML = '';
+        const options = Array.from(selectElement.options);
+        options.forEach(option => {
+            createBadge(option.value, option.text);
+        });
+    }
+
+    function clearAllLevels() {
+        selectedContainer.innerHTML = '';
+        Array.from(selectElement.options).forEach(option => {
+            option.selected = false;
+        });
+    }
+
+    function updateSelectAllState() {
+        const totalOptions = selectElement.options.length;
+        const selectedOptions = selectElement.selectedOptions.length;
+        selectAllCheckbox.checked = totalOptions === selectedOptions;
+    }
+
+    selectAllCheckbox.addEventListener('change', function() {
+        if (this.checked) {
+            selectAllLevels();
+        } else {
+            clearAllLevels();
+        }
+    });
+
+    dropdownButton.addEventListener('click', () => {
+        optionsContainer.classList.toggle('hidden');
+    });
+
+    optionsContainer.querySelectorAll('.option').forEach(optionDiv => {
+        optionDiv.addEventListener('click', () => {
+            const value = optionDiv.dataset.value;
+            const label = optionDiv.querySelector('span').textContent.trim();
+            createBadge(value, label);
+            optionsContainer.classList.add('hidden');
+        });
+    });
+
+    document.addEventListener('click', (e) => {
+        if (!dropdownButton.contains(e.target) && !optionsContainer.contains(e.target)) {
+            optionsContainer.classList.add('hidden');
+        }
+    });
+});
+</script>
+
+
+
+                                <script>
+                                    document.addEventListener('DOMContentLoaded', function() {
+                                        const select = document.getElementById('{{ form.niveaux.id_for_label }}');
+                                        const selectedContainer = document.getElementById('selectedLevels');
+                                        const selectedValues = new Set();
+
+                                        // Initialize with pre-selected values if any
+                                        {% if form.niveaux.value %}
+                                            {% for value in form.niveaux.value %}
+                                                selectedValues.add('{{ value }}');
+                                                const option = select.querySelector(`option[value="{{ value }}"]`);
+                                                if (option) {
+                                                    addSelectedLabel(option.value, option.text);
+                                                }
+                                            {% endfor %}
+                                        {% endif %}
+
+                                        select.addEventListener('change', function() {
+                                            selectedContainer.innerHTML = '';
+                                            Array.from(this.selectedOptions).forEach(option => {
+                                                selectedValues.add(option.value);
+                                                addSelectedLabel(option.value, option.text);
+                                            });
+                                        });
+
+                                        function addSelectedLabel(value, text) {
+                                            const label = document.createElement('div');
+                                            label.className = 'inline-flex items-center bg-blue-100 text-blue-800 rounded-full px-3 py-1 text-sm';
+                                            label.innerHTML = `
+                                                ${text}
+                                                <button type="button" class="ml-2 text-blue-600 hover:text-blue-800" data-value="${value}">
+                                                    <i class="fas fa-times"></i>
+                                                </button>
+                                            `;
+                                            
+                                            label.querySelector('button').addEventListener('click', function() {
+                                                const valueToRemove = this.dataset.value;
+                                                selectedValues.delete(valueToRemove);
+                                                this.parentElement.remove();
+                                                
+                                                // Update the select element
+                                                Array.from(select.options).forEach(option => {
+                                                    option.selected = selectedValues.has(option.value);
+                                                });
+                                            });
+                                            
+                                            selectedContainer.appendChild(label);
+                                        }
+                                    });
+                                </script>
+
+                                <!-- Enseignant -->
+                                <div>
+                                    <label for="{{ form.enseignant.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                                        Enseignant
+                                    </label>
+                                    {{ form.enseignant }}
+                                    {% if form.enseignant.errors %}
+                                        <p class="text-red-500 text-sm mt-1">{{ form.enseignant.errors.0 }}</p>
+                                    {% endif %}
+                                </div>
+
+                                <!-- Actions -->
+                                <div class="flex space-x-4 pt-6">
+                                    <button type="submit" class="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center">
+                                        <i class="fas fa-plus mr-2"></i> Créer la Matière
+                                    </button>
+                                    <a href="{% url 'liste_matiere' %}" class="px-6 py-3 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors flex items-center">
+                                        <i class="fas fa-times mr-2"></i> Annuler
+                                    </a>
+                                </div>
+                            </form>
+
+                            <!-- Errors globaux -->
+                            {% if form.non_field_errors %}
+                            <div class="mt-6 bg-red-50 border-l-4 border-red-500 p-4">
+                                <div class="flex">
+                                    <i class="fas fa-exclamation-circle text-red-500 mr-2"></i>
+                                    <ul class="list-disc list-inside text-sm text-red-700">
+                                        {% for error in form.non_field_errors %}
+                                            <li>{{ error }}</li>
+                                        {% endfor %}
+                                    </ul>
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="{% static 'js/dashboard.js' %}"></script>
+
+    <script>
+        function confirmerSuppression(matiereId) {
+            Swal.fire({
+                title: 'Êtes-vous sûr ?',
+                text: "Cette action est irréversible.",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                cancelButtonColor: '#3085d6',
+                confirmButtonText: 'Oui, supprimer',
+                cancelButtonText: 'Annuler'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    window.location.href = `/dashboard/admin/matiere/supprimer/${matiereId}/`;
+                }
+            });
+        }
+    </script>
+<script>
+    // Form validation and notification
+    (function() {
+        'use strict';
+        
+        // Create notification container
+        const notificationContainer = document.createElement('div');
+        notificationContainer.style.cssText = `
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 9999;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s ease-in-out;
+        `;
+        document.body.appendChild(notificationContainer);
+
+        function showNotification(message, type = 'success') {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                background: ${type === 'success' ? 'rgba(40, 167, 69, 0.95)' : 'rgba(220, 53, 69, 0.95)'};
+                color: white;
+                padding: 16px 24px;
+                border-radius: 12px;
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+                margin-top: 10px;
+                backdrop-filter: blur(10px);
+                font-size: 14px;
+                display: flex;
+                align-items: center;
+                gap: 12px;
+            `;
+
+            const icon = document.createElement('i');
+            icon.className = type === 'success' ? 'fas fa-check-circle' : 'fas fa-exclamation-circle';
+            
+            notification.appendChild(icon);
+            notification.appendChild(document.createTextNode(message));
+            
+            notificationContainer.appendChild(notification);
+            notificationContainer.style.opacity = '1';
+            notificationContainer.style.transform = 'translateY(0)';
+
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                notification.style.transform = 'translateX(100%)';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+
+        window.addEventListener('load', function() {
+            const forms = document.getElementsByClassName('needs-validation');
+            Array.prototype.filter.call(forms, function(form) {
+                form.addEventListener('submit', function(event) {
+                    if (form.checkValidity() === false) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        showNotification('Veuillez remplir tous les champs requis', 'error');
+                    } else {
+                        showNotification('La matière a été ajoutée avec succès');
+                    }
+                    form.classList.add('was-validated');
+                }, false);
+            });
+        }, false);
+    })();
+</script>
+</body>
